@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this filter, please cite it."
+authors:
+  - family-names: "Barrio"
+    given-names: "Pedro Luis"
+title: "pandoc-frontmatter"
+version: 0.1.0
+date-released: 2025-01-01
+url: "https://github.com/plbarrio/pandoc-frontmatter"
+license: GPL-3.0-or-later
+abstract: "Pandoc Lua filter that allows variables in frontmatter files."
+keywords:
+  - pandoc
+  - lua-filter
+  - frontmatter
+  - templating
+  - metadata
+  - variable-expansion
+  - latex
+  - typst
+  - book-production

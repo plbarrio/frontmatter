@@ -28,3 +28,13 @@ jobs:
 
       - name: Run tests
         run: make test
+        
+  test-quarto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Run tests Quarto
+        run: make test-quarto

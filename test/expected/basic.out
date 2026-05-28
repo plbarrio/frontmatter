@@ -1,0 +1,16 @@
+\begin{center}
+\vspace*{2cm}
+\textit{My dear friend}
+\vspace*{2cm}
+\end{center}
+\clearpage
+
+Body text.
+
+\vfill
+\begin{flushleft}
+\small
+Editorial Example
+2026
+© 2026 Jane Doe. All rights reserved.
+\end{flushleft}
