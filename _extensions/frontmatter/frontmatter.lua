@@ -85,19 +85,27 @@ local function flatten_meta(meta, prefix)
   for k, v in pairs(meta) do
     local key = prefix and (prefix .. '.' .. k) or k
     local t   = pandoc.utils.type(v)
-    if t == 'string' or t == 'Inlines' or t == 'Blocks' or t == 'boolean' then
+    if t == 'Blocks' then
+      vars[key] = pandoc.write(pandoc.Pandoc(v), FORMAT .. '-smart')
+    elseif t == 'Inlines' then
+      vars[key] = pandoc.write(pandoc.Pandoc({pandoc.Plain(v)}), FORMAT .. '-smart')
+    elseif t == 'string' or t == 'boolean' then
       vars[key] = pandoc.utils.stringify(v)
     elseif t == 'Meta' or t == 'table' then
       for k2, v2 in pairs(flatten_meta(v, key)) do vars[k2] = v2 end
     elseif t == 'List' then
       local first = v[1]
       if first and (pandoc.utils.type(first) == 'Meta' or pandoc.utils.type(first) == 'table') then
-        -- first item without index for convenience: $creator.text$
-        for k2, v2 in pairs(flatten_meta(first, key)) do vars[k2] = v2 end
         -- all items with index: $creator.1.text$, $creator.2.text$
+        -- shortcut without index joins all values: $creator.text$ = "Jane, John"
+        local collected = {}
         for i, item in ipairs(v) do
           for k2, v2 in pairs(flatten_meta(item, key .. '.' .. i)) do vars[k2] = v2 end
+          for k2, v2 in pairs(flatten_meta(item, key)) do
+            collected[k2] = collected[k2] and (collected[k2] .. ', ' .. v2) or v2
+          end
         end
+        for k2, v2 in pairs(collected) do vars[k2] = v2 end
       else
         vars[key] = table.concat(pandoc.List(v):map(pandoc.utils.stringify), ', ')
       end
@@ -129,11 +137,11 @@ local function substitute(content, vars, template)
     content = table.concat(result)
   end
   -- Warn and remove any placeholders that had no matching variable.
-  for key in content:gmatch('%$([^%$\n]+)%$') do
+  for key in content:gmatch('%$([%a_][%w_.]*)%$') do
     io.stderr:write(PREFIX .. ' warning: variable not found: "$' .. key ..
       '$" in "' .. template .. '"\n')
   end
-  content = content:gsub('%$[^%$\n]+%$', '')
+  content = content:gsub('%$[%a_][%w_.]*%$', '')
   return content
 end
 

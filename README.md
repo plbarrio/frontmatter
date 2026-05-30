@@ -104,7 +104,7 @@ copyright:
 $copyright.owner$, $copyright.year$
 ```
 
-For lists of maps, the first item is accessible without index (shortcut), and
+For lists of maps, the shortcut without index joins all values with `, `, and
 all items are accessible by index:
 
 ```yaml
@@ -116,7 +116,7 @@ creator:
 ```
 
 ```
-$creator.text$   → "Jane Doe"    ← first item shortcut
+$creator.text$   → "Jane Doe, John Smith"  ← all values joined with ', '
 $creator.1.text$ → "Jane Doe"
 $creator.2.text$ → "John Smith"
 ```
@@ -137,6 +137,11 @@ author:
 $author$ → "Jane Doe, John Smith"
 ```
 
+**Special characters:** values are rendered through the Pandoc writer, so
+characters with special meaning in the output format are escaped automatically.
+For example, `50%` in a LaTeX template becomes `50\%` (valid LaTeX that renders
+as `50%` in the PDF).
+
 **Missing variables:** if a placeholder has no matching variable it is removed
 from the output and a warning is emitted to stderr:
 
@@ -146,6 +151,16 @@ from the output and a warning is emitted to stderr:
 
 **Note:** substitution is not recursive — a substituted value containing
 `$key$` will not be expanded further.
+
+**Inline formatting** in metadata fields (e.g. `dedication: "A mi *querida* familia"`)
+is rendered to format-native markup — `\emph{}` in LaTeX, `<em>` in HTML.
+Block-level fields (multi-paragraph `abstract`, etc.) are also rendered natively,
+preserving paragraph breaks and inline formatting. Typographic characters
+(smart quotes, em-dashes) are preserved in both cases.
+
+**Math and special syntax:** placeholder cleanup only matches `$identifier$` patterns
+(starting with a letter or `_`, followed by alphanumerics, `.`, or `_`). Math
+expressions such as `$E = mc^2$` or Typst math are left untouched.
 
 When combined with `dc-mapper.lua`, normalized variables like `$author$`,
 `$title$`, `$isbn$`, `$abstract$` are available directly.
@@ -235,7 +250,10 @@ make generate-tests # regenerate expected output from current filter
 | `utf8.md` | UTF-8 content in template variables |
 | `percent.md` | % character in variable values |
 | `html.md` | html format — uses .html template extension |
-| `indexed-list.md` | indexed list access ($creator.1.text$, $creator.2.text$) |
+| `math.md` | math expressions in templates ($E = mc^2$) are not eaten by placeholder cleanup |
+| `indexed-list.md` | indexed list access ($creator.1.text$, $creator.2.text$) and shortcut join ($creator.text$ = all values joined) |
+| `multi-map.md` | shortcut joins all values when multiple items share the same field key ($creator.text$ = "Jane, John") |
+| `blocks.md` | block-level metadata rendered natively (paragraph breaks and bold preserved) |
 
 ## Related
 
